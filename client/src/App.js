@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const API = 'http://localhost:3000';
+const API = 'https://messenger-end7.onrender.com';
 
 function App() {
   const [screen, setScreen] = useState('login');
