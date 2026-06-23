@@ -7,7 +7,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 const supabase = createClient(
   'https://rhktjmfxrhevtdlzyibj.supabase.co',
@@ -67,6 +67,41 @@ app.get('/messages/:user1/:user2', async (req, res) => {
     .order('created_at');
   if (error) return res.status(400).json({ error: error.message });
   res.json(data);
+});
+
+app.get('/profile/:userId', async (req, res) => {
+  const { userId } = req.params;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .single();
+  if (error) return res.json(null);
+  res.json(data);
+});
+
+app.post('/profile', async (req, res) => {
+  const { user_id, display_name, bio, name_color, avatar } = req.body;
+  const { data: existing } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('user_id', user_id)
+    .single();
+  if (existing) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ display_name, bio, name_color, avatar })
+      .eq('user_id', user_id)
+      .select();
+    if (error) return res.status(400).json({ error: error.message });
+    return res.json(data[0]);
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .insert([{ user_id, display_name, bio, name_color, avatar }])
+    .select();
+  if (error) return res.status(400).json({ error: error.message });
+  res.json(data[0]);
 });
 
 app.post('/online', (req, res) => {
