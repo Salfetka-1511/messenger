@@ -15,6 +15,7 @@ const supabase = createClient(
 );
 
 const JWT_SECRET = 'mysecretkey123';
+const onlineUsers = {};
 
 app.post('/register', async (req, res) => {
   const { username, password } = req.body;
@@ -66,6 +67,16 @@ app.get('/messages/:user1/:user2', async (req, res) => {
     .order('created_at');
   if (error) return res.status(400).json({ error: error.message });
   res.json(data);
+});
+
+app.post('/online', (req, res) => {
+  const { userId } = req.body;
+  if (userId) onlineUsers[userId] = Date.now();
+  res.json({ ok: true });
+});
+
+app.get('/online', (req, res) => {
+  res.json(onlineUsers);
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));
